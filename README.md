@@ -1,90 +1,172 @@
 # DocumentaAI
 
-Aplicacion con frontend Astro/React, API Express y MySQL externo. Gemini, OpenAI y las credenciales de almacenamiento se usan exclusivamente desde el backend.
+**Documentos bien hechos. Sin empezar de cero.**
 
-## Despliegue en Dokploy
+DocumentaAI es una plataforma web que utiliza inteligencia artificial generativa para ayudar a redactar y gestionar documentos formales, como contratos, cartas, solicitudes, oficios e informes.
 
-El `docker-compose.yml` despliega solo frontend y backend. MySQL debe estar desplegado por separado.
+La plataforma permite elegir una plantilla o conversar con un asistente que recomienda una, completar los datos, adjuntar archivos de referencia y generar un borrador con Google Gemini. Después, el usuario puede revisar y editar el contenido, guardar versiones y exportar el documento a PDF o Word (DOCX).
 
-1. Crea una aplicacion **Docker Compose** en Dokploy para este repositorio y usa la raiz del repositorio como directorio Compose.
-2. En **Environment**, configura las variables listadas en `.env.example` con los valores reales. El Compose no usa `env_file` ni requiere que exista `backend/.env`; las variables del panel se inyectan al backend al crear el contenedor.
-3. Conecta MySQL a la red Docker externa `dokploy-network` y usa `DB_HOST=dump-dump-lgz0gc` (o el alias DNS real del contenedor visible en esa red). Si Dokploy usa otro nombre de red, establece `DOKPLOY_NETWORK_NAME` con ese nombre. No uses `localhost` ni `127.0.0.1` para una base en otro contenedor.
-4. En Dokploy > Domains, asigna `dump.innovationunamba.tech` al servicio `frontend`, puerto de contenedor `3002`, y `dumpbackend.innovationunamba.tech` al servicio `backend`, puerto `3000`. Habilita HTTPS y confirma que ambos dominios apunten al servidor Dokploy.
-5. Configura `PUBLIC_SITE_URL`, `FRONTEND_URL` y `CORS_ORIGIN` con `https://dump.innovationunamba.tech`, y `PUBLIC_API_URL` con `https://dumpbackend.innovationunamba.tech/api`.
-6. Despliega y comprueba `https://dump.innovationunamba.tech/health` y `https://dumpbackend.innovationunamba.tech/health`.
+> La IA propone un borrador; la revisión y la decisión final siempre corresponden al usuario.
 
-### Variables
+## Demo
 
-`.env.example` es una plantilla, no contiene valores validos de produccion. No guardes credenciales en Git. Configura las variables en el panel Environment de Dokploy.
+- **Aplicación:** https://documenta-ia.up.railway.app/
+- **Video de demostración:** agregar enlace cuando esté publicado.
+- **Repositorio:** https://github.com/123321juliocesar/documentaIA
 
-- **MySQL:** `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` y opcionalmente `DB_CONNECTION_LIMIT`. La aplicacion y su esquema deben existir antes de arrancar la API.
-- **JWT:** `JWT_SECRET` debe ser aleatorio y tener al menos 32 caracteres. Genera uno con `openssl rand -base64 48`; no lo guardes en Git ni uses una clave de ejemplo.
-- **Archivos:** `STORAGE_DRIVER=cloudinary` requiere `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. No uses almacenamiento local en contenedores efimeros. Netlify Blobs solo es una alternativa si sus credenciales estan configuradas.
-- **IA:** configura `AI_DEFAULT_PROVIDER=gemini` y `AI_FALLBACK_PROVIDER=openai`, junto con las claves y modelos existentes `GEMINI_API_KEY`/`GEMINI_MODEL` y `OPENAI_API_KEY`/`OPENAI_MODEL`, solo en el backend. Gemini siempre tiene prioridad; OpenAI solo interviene ante límites internos o cuota/créditos agotados confirmados por Gemini. Se conservan los límites independientes de cada proveedor y la protección contra consultas duplicadas. Consulta los detalles de [fallback y despliegue](backend/README.md#proveedores-de-ia).
-- **Consumo y límites internos de IA:** aplica, en orden, `backend/database/migrations/20261211_ai_usage.sql` y `backend/database/migrations/20261211_ai_request_quotas.sql` a MySQL antes del despliegue. Los límites horarios/diarios son configurables por rol, proveedor y operación; son independientes de las cuotas reales de OpenAI y Gemini.
-- **Plantillas estructuradas:** aplica una vez `backend/database/migrations/20261211_template_structured_fields.sql` a una base existente después de respaldarla. El administrador puede guardar nombre, tipo y original DOC/DOCX, PDF o imagen sin analizar ni definir campos. El análisis previo es opcional; si se definen campos antes de guardar, sus ubicaciones deben revisarse. Al usar la plantilla, la IA solo propone valores de campos localizados y autorizados. La vista previa admite pendientes; los campos obligatorios impiden la exportación final.
-- **Correo:** configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` y `MAIL_FROM` para recuperar y verificar cuentas.
-- **Recuperación por código:** aplica `npm run migrate:recovery` desde `backend` a una base existente y revisa [la guía de recuperación](backend/docs/password-recovery.md). Usa un respaldo verificado, seis dígitos y autorización de un solo uso; el cambio revoca las sesiones previas.
-- **Origen web:** `PUBLIC_SITE_URL`, `FRONTEND_URL` y `CORS_ORIGIN` deben coincidir con el dominio HTTPS del frontend. Si se aceptan varios origenes, separalos con comas en `CORS_ORIGIN`.
-- **Red:** `DOKPLOY_NETWORK_NAME` identifica una red Docker externa existente y compartida con MySQL; por defecto es `dokploy-network`. Confirma en Dokploy que la base de datos está conectada a esa red.
+## Problema y solución
 
-`PUBLIC_API_URL` es una variable pública de compilación del frontend; reconstruye la imagen después de cambiarla. Nginx escucha en `3002`, conserva `/api` como proxy y responde `/health` localmente para comprobar el frontend. El backend escucha en `3000` y tiene su propio healthcheck.
+La elaboración de documentos académicos, administrativos y profesionales suele realizarse manualmente: se buscan formatos anteriores, se copian y modifican datos, se redacta y corrige el contenido y, finalmente, los archivos se guardan en distintas carpetas.
 
-El Compose no expone puertos del host. Dokploy publica frontend y backend mediante su proxy HTTPS; MySQL permanece accesible solo por la red privada compartida. No abras el puerto MySQL publicamente.
+Esto puede generar pérdida de tiempo, documentos con formatos inconsistentes y dificultad para recuperar versiones anteriores.
 
-### Si la base de datos es otro servicio de Dokploy
+DocumentaAI centraliza este proceso mediante plantillas, generación asistida por IA, edición, control de versiones y exportación de documentos.
 
-El backend de DocumentaAI y MySQL deben compartir una red Docker externa. Configura `DOKPLOY_NETWORK_NAME` con esa red si no se llama `dokploy-network`, conecta MySQL a ella y usa como `DB_HOST` el nombre de servicio o alias de red de MySQL. Confirma el nombre DNS visible en Dokploy antes de desplegar.
+## Funcionalidades principales
 
-### Plantillas documentales inteligentes
+- Registro e inicio de sesión de usuarios.
+- Generación de documentos con IA según la plantilla, los campos y el contexto proporcionado.
+- Asistente conversacional que orienta al usuario y sugiere plantillas.
+- Catálogo de plantillas por tipo de documento.
+- Editor enriquecido con formato de texto y autoguardado.
+- Adjuntar archivos de referencia PDF, DOCX y TXT.
+- Historial de versiones y restauración de versiones anteriores.
+- Exportación a PDF y DOCX.
+- Gestión de documentos: archivar, restaurar y eliminar documentos archivados.
+- Panel de administración para gestionar usuarios, roles, tipos de documento y plantillas.
+- Interfaz en español y quechua, tema claro y oscuro y diseño adaptable a dispositivos móviles.
 
-Las migraciones de consumo de IA y de campos estructurados son aditivas y no eliminan datos. En instalaciones existentes, aplícalas una sola vez a la base usada por el backend antes de desplegar el código que las requiere. Guardar el original no ejecuta IA ni exige texto extraíble. Al crear un borrador se reconocen marcadores DOCX y campos de formulario PDF; si aún no hay campos, se identifican al primer rellenado con IA. Solo se completan ubicaciones válidas sobre una copia: el original permanece intacto y los valores vacíos no borran sus marcadores. Las ubicaciones ambiguas solicitan selección manual; no se reemplazan por conjetura.
+## Capturas de pantalla
 
-Para una instalación nueva, crea y selecciona una base vacía con el nombre configurado en `DB_NAME` y ejecuta `backend/database/schema.sql`. Este esquema ya incluye las tablas de IA, cuotas y campos estructurados: las migraciones mencionadas arriba son solo para instalaciones anteriores y no se deben volver a ejecutar sobre este esquema.
+### Página principal
 
-## Desarrollo local
+![Página principal de DocumentaAI](docs/images/pagina-principal.png)
 
-Requiere Docker Compose V2, o Node.js 24 para backend y frontend.
+### Inicio de sesión
 
-```powershell
-cd backend
-npm ci
-npm run dev
-```
+![Inicio de sesión](docs/images/inicio-sesion.png)
 
-En otra terminal:
+### Panel de usuario
 
-```powershell
-cd frontend
-npm ci
-npm run dev
-```
+![Panel de usuario](docs/images/panel-usuario.png)
 
-Para desarrollo local, usa el `.env` de la raiz para ambos proyectos. Configura `DB_HOST=127.0.0.1`, `STORAGE_DRIVER=local`, `CORS_ORIGIN=http://localhost:3002`, `FRONTEND_URL=http://localhost:3002`, `PUBLIC_API_URL=http://localhost:3000/api` y `PUBLIC_SITE_URL=http://localhost:3002`. El backend y Astro leen ese mismo archivo. Astro sirve el frontend en el puerto `3002` y Express en `3000`.
+### Asistente con IA
 
-### Railway
+![Asistente conversacional sugiriendo una plantilla](docs/images/asistente-ia.png)
 
-Despliega `backend` y `frontend` como servicios separados desde sus respectivos Dockerfiles. Define las variables del backend en Railway (incluidas las variables de IA; nunca las expongas al frontend) y ejecuta la migración de consumo de IA indicada arriba. El frontend usa `API_UPSTREAM=documin.railway.internal:3000` por defecto para enviar `/api` al backend privado. Publica el frontend en el puerto `3002` y el backend en `3000`; conserva esos puertos al configurar los health checks y dominios.
+### Catálogo de plantillas
 
-## Validacion
+![Catálogo de plantillas](docs/images/catalogo-plantillas.png)
 
-```bash
-docker compose config --quiet
-docker compose build
-docker compose up -d
-docker compose ps
-docker compose logs --tail=100
-```
+### Editor de documentos
 
-Comprobaciones del codigo:
+![Editor de documentos](docs/images/editor-documentos.png)
 
-```bash
-cd backend && npm test && npm run check
-cd ../frontend && npm run check && npm run check:static && npm run build
-```
+## Flujo de generación
 
-El backend comprueba la conectividad MySQL (`SELECT 1`) antes de iniciar. El healthcheck de backend depende de que esa conexion funcione. Los archivos persistentes dependen de Cloudinary (o del driver remoto configurado), no del filesystem efimero del contenedor.
+El proceso de generación de documentos sigue estas etapas:
 
-El editor de Word permite escribir directamente en los párrafos de la hoja, sin análisis ni campos previos. Las ediciones manuales se autoguardan en el borrador y se conservan en versiones, restauración y descarga al guardar una versión. Se aplican sobre una copia del DOCX; el original permanece intacto. La IA conserva los párrafos editados manualmente y avisa si un campo solicitado entra en conflicto.
-#   d o c u m e n t a I A  
- 
+1. El usuario proporciona sus datos, selecciona una plantilla y, opcionalmente, adjunta archivos de referencia.
+2. El sistema valida los campos obligatorios, el tipo y tamaño de los archivos.
+3. El backend construye el prompt con las instrucciones de la plantilla y el contexto del usuario.
+4. Google Gemini genera el borrador.
+5. El usuario revisa y edita el documento, guarda versiones y lo descarga en PDF o DOCX.
+
+![Diagrama del flujo de generación](docs/images/flujo-generacion.jpeg)
+
+## Uso de inteligencia artificial
+
+DocumentaAI integra **Google Gemini** mediante el SDK oficial `@google/genai`.
+
+La IA interviene principalmente en:
+
+- **Generación de documentos:** combina las instrucciones de la plantilla, los campos completados y el contexto adicional para proponer un borrador.
+- **Archivos de referencia:** utiliza el contenido de archivos compatibles como contexto adicional.
+- **Asistente conversacional:** interpreta la solicitud del usuario y recomienda una plantilla disponible.
+- **Respuesta estructurada:** el backend valida la plantilla sugerida antes de crear el borrador.
+
+### Uso responsable
+
+- El sistema indica los datos faltantes en lugar de inventar DNI, fechas, montos o firmas.
+- Los documentos generados deben ser revisados por una persona antes de utilizarse.
+- La plataforma no garantiza validez legal ni sustituye asesoría profesional.
+- Las claves y credenciales de los servicios externos deben mantenerse en variables de entorno y fuera del repositorio.
+
+## Arquitectura
+
+DocumentaAI utiliza una arquitectura cliente-servidor con un backend organizado en capas y una API REST:
+
+- **Frontend:** Astro, React, Tailwind CSS y Tiptap.
+- **Backend:** Node.js y Express.
+- **Persistencia:** MySQL.
+- **IA generativa:** Google Gemini.
+- **Almacenamiento de archivos:** Cloudinary o almacenamiento local, según la configuración.
+- **Integraciones adicionales:** SMTP para correo electrónico.
+
+Flujo general:
+
+`Navegador → Frontend → API REST → Rutas y middleware → Controladores → Servicios → Repositorios → MySQL`
+
+## Tecnologías
+
+| Área | Tecnologías |
+|---|---|
+| Frontend | Astro, React, Tailwind CSS, Tiptap |
+| Backend | Node.js, Express |
+| Base de datos | MySQL |
+| Inteligencia artificial | Google Gemini (`@google/genai`) |
+| Almacenamiento | Cloudinary / almacenamiento local |
+| Seguridad | JWT, bcryptjs, Helmet, Zod |
+| Documentos | DOCX, Docxtemplater, Mammoth, PDFKit |
+| Correo | Nodemailer |
+| Infraestructura | Docker, Docker Compose, Nginx |
+
+## Base de datos
+
+El sistema utiliza MySQL para almacenar la información estructurada de usuarios, roles, documentos, plantillas y otros componentes de la aplicación.
+
+El respaldo SQL de desarrollo se encuentra en:
+
+`database/Dump20261216_sanitizado.sql`
+
+El esquema debe importarse en un servidor MySQL compatible. Las credenciales de conexión deben configurarse mediante variables de entorno; no deben incluirse credenciales reales en el repositorio.
+
+## Instalación y configuración
+
+### Requisitos
+
+- Node.js, en las versiones compatibles con el frontend y backend.
+- MySQL 8.0.16 o superior.
+- Clave de API de Google Gemini.
+- Opcional: Cloudinary y SMTP, según la configuración de almacenamiento y correo.
+
+### Configuración
+
+1. Clona el repositorio:
+
+   ```bash
+   git clone https://github.com/123321juliocesar/documentaIA.git
+   cd documentaIA
+   ```
+
+2. Crea el archivo de variables de entorno a partir de la plantilla disponible:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Configura en `.env` las variables necesarias para MySQL, JWT, Gemini, almacenamiento, correo y URL de la aplicación.
+
+4. Importa el respaldo SQL con un cliente MySQL compatible, si corresponde a la estructura de esta versión del proyecto.
+
+5. Instala las dependencias y ejecuta los servicios siguiendo los scripts y las instrucciones vigentes de las carpetas `backend` y `frontend`.
+
+> Antes de ejecutar estos pasos, verifica que los nombres de carpetas, scripts y variables coincidan con los archivos presentes en la rama del repositorio que vas a utilizar. Nunca publiques el archivo `.env` ni claves reales.
+
+## Limitaciones y próximos pasos
+
+Entre los aspectos identificados para mejorar se encuentran la evaluación de la calidad de los documentos generados con usuarios reales, las pruebas de integración con MySQL, la automatización de la instalación, la ampliación del catálogo de plantillas y la mejora de la accesibilidad.
+
+## Equipo
+
+Agregar aquí los nombres y roles de los integrantes del equipo.
