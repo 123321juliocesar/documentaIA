@@ -1,0 +1,13 @@
+{
+  "sourceBytes": 24256440,
+  "optimizedBytes": 7213904,
+  "positionCountsBefore": [
+    297440
+  ],
+  "positionCountsAfter": [
+    298688
+  ],
+  "texturePixelsIdentical": true,
+  "geometry": "Draco, posición 16 bits; sin simplificación de malla",
+  "textures": "WebP sin pérdida, resolución original"
+}

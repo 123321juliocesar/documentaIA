@@ -1,0 +1,369 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "date": "2026-12-16T18:02:57.042Z",
+  "lighthouse": "13.8.0",
+  "settings": {
+    "output": [
+      "json",
+      "html"
+    ],
+    "maxWaitForFcp": 30000,
+    "maxWaitForLoad": 45000,
+    "pauseAfterFcpMs": 1000,
+    "pauseAfterLoadMs": 1000,
+    "networkQuietThresholdMs": 1000,
+    "cpuQuietThresholdMs": 1000,
+    "formFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+    "auditMode": false,
+    "gatherMode": false,
+    "clearStorageTypes": [
+      "file_systems",
+      "shader_cache",
+      "service_workers",
+      "cache_storage"
+    ],
+    "disableStorageReset": false,
+    "debugNavigation": false,
+    "channel": "node",
+    "usePassiveGathering": false,
+    "disableFullPageScreenshot": false,
+    "skipAboutBlank": false,
+    "blankPage": "about:blank",
+    "ignoreStatusCode": false,
+    "locale": "en-US",
+    "blockedUrlPatterns": null,
+    "additionalTraceCategories": null,
+    "extraHeaders": null,
+    "precomputedLanternData": null,
+    "onlyAudits": null,
+    "onlyCategories": [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo"
+    ],
+    "skipAudits": null
+  },
+  "scores": {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "metrics": {
+    "first-contentful-paint": 1029.66515,
+    "largest-contentful-paint": 1029.66515,
+    "total-blocking-time": 118.5,
+    "cumulative-layout-shift": 0
+  },
+  "failures": [
+    {
+      "id": "total-blocking-time",
+      "title": "Total Blocking Time"
+    },
+    {
+      "id": "max-potential-fid",
+      "title": "Max Potential First Input Delay"
+    },
+    {
+      "id": "bf-cache",
+      "title": "Page prevented back/forward cache restoration",
+      "details": {
+        "type": "table",
+        "headings": [
+          {
+            "key": "reason",
+            "valueType": "text",
+            "subItemsHeading": {
+              "key": "frameUrl",
+              "valueType": "url"
+            },
+            "label": "Failure reason"
+          },
+          {
+            "key": "failureType",
+            "valueType": "text",
+            "label": "Failure type"
+          }
+        ],
+        "items": [
+          {
+            "reason": "CacheLimitPrunedOnCriticalMemoryPressure",
+            "failureType": "Not actionable",
+            "subItems": {
+              "type": "subitems",
+              "items": [
+                {
+                  "frameUrl": "http://127.0.0.1:4173/"
+                }
+              ]
+            },
+            "protocolReason": "CacheLimitPrunedOnCriticalMemoryPressure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "network-dependency-tree-insight",
+      "title": "Network dependency tree",
+      "details": {
+        "type": "list",
+        "items": [
+          {
+            "type": "list-section",
+            "value": {
+              "type": "network-tree",
+              "chains": {
+                "8A155F69E36BC939A7147243CC3CF365": {
+                  "url": "http://127.0.0.1:4173/",
+                  "navStartToEndTime": 81,
+                  "transferSize": 8154,
+                  "isLongest": true,
+                  "children": {
+                    "3532.13": {
+                      "url": "http://127.0.0.1:4173/_astro/client.DiifuODE.js",
+                      "navStartToEndTime": 377,
+                      "transferSize": 66253,
+                      "isLongest": true,
+                      "children": {
+                        "3532.18": {
+                          "url": "http://127.0.0.1:4173/_astro/index.d03nGpEf.js",
+                          "navStartToEndTime": 396,
+                          "transferSize": 1708,
+                          "isLongest": true,
+                          "children": {}
+                        }
+                      }
+                    },
+                    "3532.12": {
+                      "url": "http://127.0.0.1:4173/_astro/Personaje3D.CER1smTf.js",
+                      "navStartToEndTime": 341,
+                      "transferSize": 2217,
+                      "children": {
+                        "3532.17": {
+                          "url": "http://127.0.0.1:4173/_astro/index.DLToAVYP.js",
+                          "navStartToEndTime": 395,
+                          "transferSize": 3404,
+                          "children": {}
+                        },
+                        "3532.16": {
+                          "url": "http://127.0.0.1:4173/_astro/jsx-runtime.u17CrQMm.js",
+                          "navStartToEndTime": 394,
+                          "transferSize": 582,
+                          "children": {}
+                        }
+                      }
+                    },
+                    "3532.5": {
+                      "url": "http://127.0.0.1:4173/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DmkbtKZx.js",
+                      "navStartToEndTime": 318,
+                      "transferSize": 1910,
+                      "children": {
+                        "3532.14": {
+                          "url": "http://127.0.0.1:4173/_astro/preload-helper.CVfkMyKi.js",
+                          "navStartToEndTime": 378,
+                          "transferSize": 977,
+                          "children": {}
+                        },
+                        "3532.15": {
+                          "url": "http://127.0.0.1:4173/_astro/feedback.BQ27a3vk.js",
+                          "navStartToEndTime": 360,
+                          "transferSize": 1755,
+                          "children": {}
+                        }
+                      }
+                    },
+                    "3532.2": {
+                      "url": "http://127.0.0.1:4173/_astro/BaseLayout.DrjJ2Vtn.css",
+                      "navStartToEndTime": 97,
+                      "transferSize": 22435,
+                      "children": {}
+                    }
+                  }
+                }
+              },
+              "longestChain": {
+                "duration": 396
+              }
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnected origins",
+            "description": "[preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints help the browser establish a connection earlier in the page load, saving time when the first request for that origin is made. The following are the origins that the page preconnected to.",
+            "value": {
+              "type": "text",
+              "value": "No origins were preconnected"
+            }
+          },
+          {
+            "type": "list-section",
+            "title": "Preconnect candidates",
+            "description": "Add [preconnect](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) hints to your most important origins, but try to use no more than 4",
+            "value": {
+              "type": "text",
+              "value": "No additional origins are good candidates for preconnecting"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "longTasks": {
+    "type": "table",
+    "headings": [
+      {
+        "key": "url",
+        "valueType": "url",
+        "label": "URL"
+      },
+      {
+        "key": "startTime",
+        "valueType": "ms",
+        "granularity": 1,
+        "label": "Start Time"
+      },
+      {
+        "key": "duration",
+        "valueType": "ms",
+        "granularity": 1,
+        "label": "Duration"
+      }
+    ],
+    "items": [
+      {
+        "url": "http://127.0.0.1:4173/",
+        "duration": 412,
+        "startTime": 775.66515
+      },
+      {
+        "url": "Unattributable",
+        "duration": 91,
+        "startTime": 616.66515
+      },
+      {
+        "url": "http://127.0.0.1:4173/_astro/client.DiifuODE.js",
+        "duration": 72,
+        "startTime": 1983.3303
+      },
+      {
+        "url": "Unattributable",
+        "duration": 67,
+        "startTime": 707.66515
+      }
+    ],
+    "sortedBy": [
+      "duration"
+    ],
+    "skipSumming": [
+      "startTime"
+    ],
+    "debugData": {
+      "type": "debugdata",
+      "urls": [
+        "http://127.0.0.1:4173/",
+        "Unattributable",
+        "http://127.0.0.1:4173/_astro/client.DiifuODE.js"
+      ],
+      "tasks": [
+        {
+          "urlIndex": 0,
+          "startTime": 775.7,
+          "duration": 412,
+          "other": 412,
+          "paintCompositeRender": 0,
+          "scriptEvaluation": 0,
+          "styleLayout": 0
+        },
+        {
+          "urlIndex": 1,
+          "startTime": 616.7,
+          "duration": 91,
+          "other": 91
+        },
+        {
+          "urlIndex": 2,
+          "startTime": 1983.3,
+          "duration": 72,
+          "other": 72,
+          "scriptEvaluation": 0
+        },
+        {
+          "urlIndex": 1,
+          "startTime": 707.7,
+          "duration": 67,
+          "other": 67,
+          "scriptEvaluation": 0
+        }
+      ]
+    }
+  },
+  "mainThread": {
+    "type": "table",
+    "headings": [
+      {
+        "key": "groupLabel",
+        "valueType": "text",
+        "label": "Category"
+      },
+      {
+        "key": "duration",
+        "valueType": "ms",
+        "granularity": 1,
+        "label": "Time Spent"
+      }
+    ],
+    "items": [
+      {
+        "group": "styleLayout",
+        "groupLabel": "Style & Layout",
+        "duration": 846.064
+      },
+      {
+        "group": "other",
+        "groupLabel": "Other",
+        "duration": 479.69600000000077
+      },
+      {
+        "group": "scriptEvaluation",
+        "groupLabel": "Script Evaluation",
+        "duration": 251.144
+      },
+      {
+        "group": "paintCompositeRender",
+        "groupLabel": "Rendering",
+        "duration": 56.63999999999999
+      },
+      {
+        "group": "parseHTML",
+        "groupLabel": "Parse HTML & CSS",
+        "duration": 36.504
+      },
+      {
+        "group": "scriptParseCompile",
+        "groupLabel": "Script Parsing & Compilation",
+        "duration": 16.668
+      }
+    ],
+    "sortedBy": [
+      "duration"
+    ]
+  }
+}
