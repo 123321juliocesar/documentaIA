@@ -8,8 +8,7 @@ Plataforma web que usa IA generativa (Google Gemini) para redactar y gestionar d
 |---|---|
 | Demo en vivo | https://documenta-ia.up.railway.app/ |
 | Video de demostración | https://youtu.be/-xI8d1PD3Rk |
-| Devpost | `<URL_DEVPOST>` |
-| Código fuente | https://github.com/123321juliocesar/documentaIA |
+
 
 ## 1. Descripción general
 
