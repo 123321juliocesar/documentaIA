@@ -1,0 +1,10 @@
+﻿---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Welcome from "../components/Welcome.jsx";
+---
+
+<BaseLayout title="DocumentaAI | Inicio">
+  <main class="container">
+    <Welcome client:load />
+  </main>
+</BaseLayout>
